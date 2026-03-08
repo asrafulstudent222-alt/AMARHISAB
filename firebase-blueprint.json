@@ -1,0 +1,151 @@
+{
+  "entities": {
+    "Business": {
+      "title": "Business",
+      "description": "A business entity in the SaaS platform.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Business name" },
+        "ownerId": { "type": "string", "description": "UID of the business owner" },
+        "address": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "website": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "currency": { "type": "string", "enum": ["BDT", "USD"] },
+        "vatRegNo": { "type": "string" },
+        "defaultVatRate": { "type": "number", "description": "Default VAT rate percentage" },
+        "bankDetails": {
+          "type": "object",
+          "properties": {
+            "bankName": { "type": "string" },
+            "accountName": { "type": "string" },
+            "accountNumber": { "type": "string" },
+            "branch": { "type": "string" },
+            "routingNumber": { "type": "string" }
+          }
+        },
+        "plan": { "type": "string", "enum": ["free", "basic", "premium"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "ownerId", "plan"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "User details and their association with a business.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "manager", "staff"] },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" }
+      },
+      "required": ["businessId", "role", "email"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Inventory items.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "name": { "type": "string" },
+        "sku": { "type": "string" },
+        "brand": { "type": "string" },
+        "unit": { "type": "string" },
+        "price": { "type": "number" },
+        "cost": { "type": "number" },
+        "stock": { "type": "number" },
+        "category": { "type": "string" },
+        "lowStockThreshold": { "type": "number" }
+      },
+      "required": ["businessId", "name", "price", "cost"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Sales invoices.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "customerId": { "type": "string" },
+        "number": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "dueDate": { "type": "string", "format": "date-time" },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "shipping": { "type": "number" },
+        "vatRate": { "type": "number" },
+        "vatAmount": { "type": "number" },
+        "total": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "sent", "paid", "overdue"] },
+        "notes": { "type": "string" }
+      },
+      "required": ["businessId", "customerId", "number", "date", "total", "status"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Business expenses.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "category": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "format": "date-time" },
+        "description": { "type": "string" }
+      },
+      "required": ["businessId", "category", "amount", "date"]
+    },
+    "Purchase": {
+      "title": "Purchase",
+      "description": "Inventory purchases from suppliers.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string" },
+        "supplierId": { "type": "string" },
+        "number": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "tax": { "type": "number" },
+        "total": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "received", "cancelled"] },
+        "notes": { "type": "string" }
+      },
+      "required": ["businessId", "supplierId", "number", "date", "total", "status"]
+    }
+  },
+  "firestore": {
+    "/businesses/{businessId}": {
+      "schema": "Business",
+      "description": "Business profiles"
+    },
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User account details"
+    },
+    "/businesses/{businessId}/products/{productId}": {
+      "schema": "Product",
+      "description": "Business inventory"
+    },
+    "/businesses/{businessId}/invoices/{invoiceId}": {
+      "schema": "Invoice",
+      "description": "Business invoices"
+    },
+    "/businesses/{businessId}/expenses/{expenseId}": {
+      "schema": "Expense",
+      "description": "Business expenses"
+    },
+    "/businesses/{businessId}/purchases/{purchaseId}": {
+      "schema": "Purchase",
+      "description": "Business purchases"
+    },
+    "/businesses/{businessId}/customers/{customerId}": {
+      "schema": "object",
+      "description": "Business customers"
+    },
+    "/businesses/{businessId}/suppliers/{supplierId}": {
+      "schema": "object",
+      "description": "Business suppliers"
+    }
+  }
+}

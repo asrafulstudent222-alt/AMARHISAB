@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    
+    function isBusinessMember(businessId) {
+      return isAuthenticated() && getUserData().businessId == businessId;
+    }
+    
+    function isBusinessAdmin(businessId) {
+      return isBusinessMember(businessId) && getUserData().role == 'admin';
+    }
+
+    // User Profiles
+    match /users/{userId} {
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      allow create: if isAuthenticated() && request.auth.uid == userId;
+      allow update: if isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Businesses
+    match /businesses/{businessId} {
+      allow read: if isBusinessMember(businessId);
+      allow create: if isAuthenticated();
+      allow update: if isBusinessAdmin(businessId);
+      
+      // Sub-collections (Products, Invoices, Expenses, Customers, Suppliers)
+      match /{allSubcollections=**} {
+        allow read, write: if isBusinessMember(businessId);
+      }
+    }
+  }
+}
